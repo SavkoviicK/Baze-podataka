@@ -1,0 +1,11 @@
+package repo;
+
+import model.Polaznik;
+
+public class PolaznikRepo extends JpaRepo<Polaznik, Integer> {
+
+    @Override
+    protected Class<Polaznik> getEntityClass() {
+        return Polaznik.class;
+    }
+}

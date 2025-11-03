@@ -1,0 +1,28 @@
+package service;
+
+import model.Ks55324Pohadja;
+import model.Ks55324PohadjaPK;
+import repo.PohadjaRepo;
+
+public class PohadjaService {
+
+    private final PohadjaRepo repo = new PohadjaRepo();
+
+    /**
+     * Upisuje polaznika na kurs. Vraća true ako je upis izvršen,
+     * false ako upis već postoji (sprečava duplikate).
+     */
+    public boolean upisiPolaznikaNaKurs(int polaznikId, int kursId) {
+        if (repo.existsByIds(kursId, polaznikId)) return false;
+
+        Ks55324PohadjaPK pk = new Ks55324PohadjaPK();
+        pk.setKursId(kursId);
+        pk.setPolaznikId(polaznikId);
+
+        Ks55324Pohadja p = new Ks55324Pohadja();
+        p.setId(pk);
+
+        repo.save(p);
+        return true;
+    }
+}

@@ -1,0 +1,19 @@
+package service;
+
+import model.Ks55324Polaznik;
+import repo.PolaznikRepo;
+
+import java.util.List;
+
+public class PolaznikService {
+    private final PolaznikRepo repo = new PolaznikRepo();
+
+    public List<Ks55324Polaznik> listAll() {
+        return repo.findAll();
+    }
+    
+    public void save(Ks55324Polaznik p) {
+        repo.save(p);
+    }
+
+}

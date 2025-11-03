@@ -1,0 +1,57 @@
+package model;
+
+import java.io.Serializable;
+import javax.persistence.*;
+
+/**
+ * The primary key class for the ks55324_pohadja database table.
+ * 
+ */
+@Embeddable
+public class Ks55324PohadjaPK implements Serializable {
+	//default serial version id, required for serializable classes.
+	private static final long serialVersionUID = 1L;
+
+	@Column(name="kurs_id", insertable=false, updatable=false)
+	private int kursId;
+
+	@Column(name="polaznik_id", insertable=false, updatable=false)
+	private int polaznikId;
+
+	public Ks55324PohadjaPK() {
+	}
+	public int getKursId() {
+		return this.kursId;
+	}
+	public void setKursId(int kursId) {
+		this.kursId = kursId;
+	}
+	public int getPolaznikId() {
+		return this.polaznikId;
+	}
+	public void setPolaznikId(int polaznikId) {
+		this.polaznikId = polaznikId;
+	}
+
+	public boolean equals(Object other) {
+		if (this == other) {
+			return true;
+		}
+		if (!(other instanceof Ks55324PohadjaPK)) {
+			return false;
+		}
+		Ks55324PohadjaPK castOther = (Ks55324PohadjaPK)other;
+		return 
+			(this.kursId == castOther.kursId)
+			&& (this.polaznikId == castOther.polaznikId);
+	}
+
+	public int hashCode() {
+		final int prime = 31;
+		int hash = 17;
+		hash = hash * prime + this.kursId;
+		hash = hash * prime + this.polaznikId;
+		
+		return hash;
+	}
+}

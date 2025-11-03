@@ -1,0 +1,144 @@
+package ui;
+
+import model.Ks55324Polaznik;
+import service.PolaznikService;
+
+import javax.swing.*;
+import java.awt.*;
+import java.util.List;
+
+public class FrmPolaznikCRUD extends JFrame {
+
+    private final PolaznikService service = new PolaznikService();
+
+    // Komponente
+    private JTextField tfIme, tfPrezime, tfEmail, tfTelefon;
+    private JButton btnUnesi, btnObrisi;
+    private JComboBox<Ks55324Polaznik> cbPolaznik;
+
+    public FrmPolaznikCRUD() {
+        setTitle("Polaznik — Unos / Brisanje");
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        setSize(560, 300);
+        setLocationRelativeTo(null);
+
+        JPanel panel = new JPanel(new GridBagLayout());
+        GridBagConstraints g = new GridBagConstraints();
+        g.insets = new Insets(8, 12, 8, 12);
+        g.anchor = GridBagConstraints.WEST;
+
+        // Red 0 — Combo za brisanje
+        g.gridx = 0; g.gridy = 0; panel.add(new JLabel("Postojeći polaznici:"), g);
+        cbPolaznik = new JComboBox<>();
+        cbPolaznik.setName("cbPolaznik");
+        g.gridx = 1; g.fill = GridBagConstraints.HORIZONTAL; g.weightx = 1.0;
+        panel.add(cbPolaznik, g);
+
+        btnObrisi = new JButton("Obriši izabrano");
+        btnObrisi.setName("btnObrisi");
+        g.gridx = 2; g.fill = GridBagConstraints.NONE; g.weightx = 0;
+        panel.add(btnObrisi, g);
+
+        // Red 1 — Ime
+        g.gridx = 0; g.gridy = 1; panel.add(new JLabel("Ime:"), g);
+        tfIme = new JTextField(16); tfIme.setName("tfIme");
+        g.gridx = 1; g.gridwidth = 2; g.fill = GridBagConstraints.HORIZONTAL;
+        panel.add(tfIme, g); g.gridwidth = 1;
+
+        // Red 2 — Prezime
+        g.gridx = 0; g.gridy = 2; panel.add(new JLabel("Prezime:"), g);
+        tfPrezime = new JTextField(16); tfPrezime.setName("tfPrezime");
+        g.gridx = 1; g.gridwidth = 2; g.fill = GridBagConstraints.HORIZONTAL;
+        panel.add(tfPrezime, g); g.gridwidth = 1;
+
+        // Red 3 — Email
+        g.gridx = 0; g.gridy = 3; panel.add(new JLabel("Email:"), g);
+        tfEmail = new JTextField(20); tfEmail.setName("tfEmail");
+        g.gridx = 1; g.gridwidth = 2; g.fill = GridBagConstraints.HORIZONTAL;
+        panel.add(tfEmail, g); g.gridwidth = 1;
+
+        // Red 4 — Telefon
+        g.gridx = 0; g.gridy = 4; panel.add(new JLabel("Telefon:"), g);
+        tfTelefon = new JTextField(20); tfTelefon.setName("tfTelefon");
+        g.gridx = 1; g.gridwidth = 2; g.fill = GridBagConstraints.HORIZONTAL;
+        panel.add(tfTelefon, g); g.gridwidth = 1;
+
+        // Red 5 — Dugme Unesi
+        btnUnesi = new JButton("Unesi novog polaznika");
+        btnUnesi.setName("btnUnesi");
+        g.gridx = 1; g.gridy = 5; g.fill = GridBagConstraints.NONE;
+        panel.add(btnUnesi, g);
+
+        setContentPane(panel);
+
+        // Učitavanje podataka u combo
+        refreshCombo();
+
+        // Akcije
+        btnUnesi.addActionListener(e -> doUnos());
+        btnObrisi.addActionListener(e -> doBrisanje());
+    }
+
+    private void refreshCombo() {
+        DefaultComboBoxModel<Ks55324Polaznik> model = new DefaultComboBoxModel<>();
+        List<Ks55324Polaznik> svi = service.listAll();
+        for (Ks55324Polaznik p : svi) model.addElement(p);
+        cbPolaznik.setModel(model);
+        cbPolaznik.setRenderer((list, value, index, isSelected, cellHasFocus) -> {
+            JLabel l = new JLabel();
+            if (value != null) l.setText(value.getPolaznikId() + " — " + value.getIme() + " " + value.getPrezime());
+            if (isSelected) { l.setOpaque(true); l.setBackground(list.getSelectionBackground()); l.setForeground(list.getSelectionForeground()); }
+            return l;
+        });
+    }
+
+    private void doUnos() {
+        String ime = tfIme.getText().trim();
+        String prezime = tfPrezime.getText().trim();
+        String email = tfEmail.getText().trim();
+        String telefon = tfTelefon.getText().trim();
+
+        if (ime.isEmpty() || prezime.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Ime i prezime su obavezni.", "Greška", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        Ks55324Polaznik p = new Ks55324Polaznik();
+        p.setIme(ime);
+        p.setPrezime(prezime);
+        if (!email.isEmpty()) p.setEmail(email);
+        if (!telefon.isEmpty()) p.setTelefon(telefon);
+
+        try {
+            service.save(p);
+            JOptionPane.showMessageDialog(this, "Polaznik uspešno unet.");
+            tfIme.setText(""); tfPrezime.setText(""); tfEmail.setText(""); tfTelefon.setText("");
+            refreshCombo();
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            JOptionPane.showMessageDialog(this, "Greška pri unosu: " + ex.getMessage(), "Greška", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void doBrisanje() {
+        Ks55324Polaznik sel = (Ks55324Polaznik) cbPolaznik.getSelectedItem();
+        if (sel == null) {
+            JOptionPane.showMessageDialog(this, "Nema izabranog polaznika.");
+            return;
+        }
+        int opt = JOptionPane.showConfirmDialog(this,
+                "Obrisati polaznika: " + sel.getIme() + " " + sel.getPrezime() + "?",
+                "Potvrda", JOptionPane.YES_NO_OPTION);
+        if (opt != JOptionPane.YES_OPTION) return;
+
+        try {
+            service.deleteById(sel.getPolaznikId());
+            JOptionPane.showMessageDialog(this, "Polaznik obrisan.");
+            refreshCombo();
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            JOptionPane.showMessageDialog(this, "Greška pri brisanju: " + ex.getMessage(), "Greška", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+    
+    
+}

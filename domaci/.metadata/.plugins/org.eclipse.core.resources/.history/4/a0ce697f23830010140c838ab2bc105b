@@ -1,0 +1,9 @@
+Zahtevi
+    • Java 17+
+    • Eclipse 2024-09
+    • MySQL 8.x
+    • Hibernate 5.3.x (JPA 2.2)
+    • MySQL Connector/J 8.x
+Baza
+Sema: ks55324_skola
+1) Kreiranje seme: `sql CREATE DATABASE IF NOT EXISTS ks55324_skola CHARACTER SET utf8mb4; USE ks55324_skola;

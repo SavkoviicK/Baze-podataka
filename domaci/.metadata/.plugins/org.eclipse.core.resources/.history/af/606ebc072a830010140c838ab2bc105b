@@ -1,0 +1,105 @@
+package ui;
+
+import model.Ks55324Kurs;
+import model.Ks55324Polaznik;
+import repo.KursRepo;
+import service.PolaznikService;
+import service.PohadjaService;
+
+import javax.swing.*;
+import java.awt.*;
+import java.util.List;
+
+public class FrmUpisNaKurs extends JFrame {
+
+    private final PolaznikService polaznikService = new PolaznikService();
+    private final PohadjaService pohadjaService = new PohadjaService();
+    private final KursRepo kursRepo = new KursRepo(); // jednostavno, bez posebnog servisa
+
+    private JComboBox<Ks55324Polaznik> cbPolaznik;
+    private JComboBox<Ks55324Kurs> cbKurs;
+    private JButton btnUpisi;
+
+    public FrmUpisNaKurs() {
+        setTitle("Upis polaznika na kurs");
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        setSize(520, 220);
+        setLocationRelativeTo(null);
+
+        JPanel panel = new JPanel(new GridBagLayout());
+        GridBagConstraints g = new GridBagConstraints();
+        g.insets = new Insets(10, 12, 10, 12);
+        g.fill = GridBagConstraints.HORIZONTAL;
+        g.weightx = 1.0;
+
+        // Red 0 — Polaznik
+        g.gridx = 0; g.gridy = 0; g.weightx = 0; panel.add(new JLabel("Polaznik:"), g);
+        cbPolaznik = new JComboBox<>();
+        cbPolaznik.setName("cbPolaznik");
+        g.gridx = 1; g.weightx = 1; panel.add(cbPolaznik, g);
+
+        // Red 1 — Kurs
+        g.gridx = 0; g.gridy = 1; g.weightx = 0; panel.add(new JLabel("Kurs:"), g);
+        cbKurs = new JComboBox<>();
+        cbKurs.setName("cbKurs");
+        g.gridx = 1; g.weightx = 1; panel.add(cbKurs, g);
+
+        // Red 2 — Dugme
+        btnUpisi = new JButton("Upiši");
+        btnUpisi.setName("btnUpisi");
+        g.gridx = 1; g.gridy = 2; g.weightx = 0; g.fill = GridBagConstraints.NONE;
+        panel.add(btnUpisi, g);
+
+        setContentPane(panel);
+
+        // Učitaj podatke
+        loadPolaznici();
+        loadKursevi();
+
+        // Akcija
+        btnUpisi.addActionListener(e -> doUpisi());
+    }
+
+    private void loadPolaznici() {
+        DefaultComboBoxModel<Ks55324Polaznik> m = new DefaultComboBoxModel<>();
+        List<Ks55324Polaznik> svi = polaznikService.listAll();
+        for (Ks55324Polaznik p : svi) m.addElement(p);
+        cbPolaznik.setModel(m);
+        cbPolaznik.setRenderer((list, value, index, isSelected, cellHasFocus) -> {
+            JLabel l = new JLabel(value == null ? "" : value.getPolaznikId() + " — " + value.getIme() + " " + value.getPrezime());
+            if (isSelected) { l.setOpaque(true); l.setBackground(list.getSelectionBackground()); l.setForeground(list.getSelectionForeground()); }
+            return l;
+        });
+    }
+
+    private void loadKursevi() {
+        DefaultComboBoxModel<Ks55324Kurs> m = new DefaultComboBoxModel<>();
+        for (Ks55324Kurs k : kursRepo.findAll()) m.addElement(k);
+        cbKurs.setModel(m);
+        cbKurs.setRenderer((list, value, index, isSelected, cellHasFocus) -> {
+            JLabel l = new JLabel(value == null ? "" : value.getKursId() + " — " + value.getNaziv());
+            if (isSelected) { l.setOpaque(true); l.setBackground(list.getSelectionBackground()); l.setForeground(list.getSelectionForeground()); }
+            return l;
+        });
+    }
+
+    private void doUpisi() {
+        Ks55324Polaznik p = (Ks55324Polaznik) cbPolaznik.getSelectedItem();
+        Ks55324Kurs k = (Ks55324Kurs) cbKurs.getSelectedItem();
+        if (p == null || k == null) {
+            JOptionPane.showMessageDialog(this, "Izaberi i polaznika i kurs.", "Greška", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        try {
+            boolean upisano = pohadjaService.upisiPolaznikaNaKurs(p.getPolaznikId(), k.getKursId());
+            if (upisano) {
+                JOptionPane.showMessageDialog(this, "Polaznik je uspešno upisan na kurs.");
+            } else {
+                JOptionPane.showMessageDialog(this, "Ovaj polaznik je već upisan na izabrani kurs.", "Info", JOptionPane.INFORMATION_MESSAGE);
+            }
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            JOptionPane.showMessageDialog(this, "Greška pri upisu: " + ex.getMessage(), "Greška", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+}

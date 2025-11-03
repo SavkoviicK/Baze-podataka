@@ -1,0 +1,97 @@
+package model;
+
+import java.io.Serializable;
+import javax.persistence.*;
+import java.util.Date;
+import java.util.List;
+
+
+/**
+ * The persistent class for the ks55324_pohadja database table.
+ * 
+ */
+@Entity
+@Table(name="ks55324_pohadja")
+@NamedQuery(name="Ks55324Pohadja.findAll", query="SELECT k FROM Ks55324Pohadja k")
+public class Ks55324Pohadja implements Serializable {
+	private static final long serialVersionUID = 1L;
+
+	@EmbeddedId
+	private Ks55324PohadjaPK id;
+
+	@Temporal(TemporalType.DATE)
+	@Column(name="datum_upisa")
+	private Date datumUpisa;
+
+	//bi-directional many-to-one association to Ks55324Kur
+	@ManyToOne
+	@JoinColumn(name="kurs_id")
+	private Ks55324Kurs ks55324Kur;
+
+	//bi-directional many-to-one association to Ks55324Polaznik
+	@ManyToOne
+	@JoinColumn(name="polaznik_id")
+	private Ks55324Polaznik ks55324Polaznik;
+
+	//bi-directional many-to-one association to Ks55324Provera
+	@OneToMany(mappedBy="ks55324Pohadja")
+	private List<Ks55324Provera> ks55324Proveras;
+
+	public Ks55324Pohadja() {
+	}
+
+	public Ks55324PohadjaPK getId() {
+		return this.id;
+	}
+
+	public void setId(Ks55324PohadjaPK id) {
+		this.id = id;
+	}
+
+	public Date getDatumUpisa() {
+		return this.datumUpisa;
+	}
+
+	public void setDatumUpisa(Date datumUpisa) {
+		this.datumUpisa = datumUpisa;
+	}
+
+	public Ks55324Kurs getKs55324Kur() {
+		return this.ks55324Kur;
+	}
+
+	public void setKs55324Kur(Ks55324Kurs ks55324Kur) {
+		this.ks55324Kur = ks55324Kur;
+	}
+
+	public Ks55324Polaznik getKs55324Polaznik() {
+		return this.ks55324Polaznik;
+	}
+
+	public void setKs55324Polaznik(Ks55324Polaznik ks55324Polaznik) {
+		this.ks55324Polaznik = ks55324Polaznik;
+	}
+
+	public List<Ks55324Provera> getKs55324Proveras() {
+		return this.ks55324Proveras;
+	}
+
+	public void setKs55324Proveras(List<Ks55324Provera> ks55324Proveras) {
+		this.ks55324Proveras = ks55324Proveras;
+	}
+
+	public Ks55324Provera addKs55324Provera(Ks55324Provera ks55324Provera) {
+		getKs55324Proveras().add(ks55324Provera);
+		ks55324Provera.setKs55324Pohadja(this);
+
+		return ks55324Provera;
+	}
+
+	public Ks55324Provera removeKs55324Provera(Ks55324Provera ks55324Provera) {
+		getKs55324Proveras().remove(ks55324Provera);
+		ks55324Provera.setKs55324Pohadja(null);
+
+		return ks55324Provera;
+	}
+
+}

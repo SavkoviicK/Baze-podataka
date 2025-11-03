@@ -1,0 +1,15 @@
+package repo;
+
+import model.Ks55324Polaznik;
+
+import javax.persistence.EntityManager;
+import javax.persistence.EntityTransaction;
+import java.util.Optional;
+
+public class PolaznikRepo extends JpaRepo<Ks55324Polaznik, Integer> {
+
+    @Override
+    protected Class<Ks55324Polaznik> getEntityClass() {
+        return Ks55324Polaznik.class;
+    }
+}

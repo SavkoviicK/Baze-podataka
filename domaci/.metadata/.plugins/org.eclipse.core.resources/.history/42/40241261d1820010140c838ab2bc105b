@@ -1,0 +1,48 @@
+package repo;
+
+import model.Ks55324Polaznik;
+
+import javax.persistence.EntityManager;
+import javax.persistence.EntityTransaction;
+//import java.util.Optional;
+import java.util.List;
+
+
+public class PolaznikRepo extends JpaRepo<Ks55324Polaznik, Integer> {
+
+    @Override
+    protected Class<Ks55324Polaznik> getEntityClass() {
+        return Ks55324Polaznik.class;
+    }
+    
+    public Ks55324Polaznik findByEmail(String email) {
+        EntityManager em = em();
+        try {
+            return em.createQuery(
+                    "SELECT p FROM Ks55324Polaznik p WHERE p.email = :email",
+                    Ks55324Polaznik.class)
+                .setParameter("email", email)
+                .getResultStream()
+                .findFirst()
+                .orElse(null);
+        } finally {
+            em.close();
+        }
+    }
+
+    public void deleteById(Integer id) {
+        EntityManager em = em();
+        EntityTransaction tx = em.getTransaction();
+        try {
+            tx.begin();
+            Ks55324Polaznik p = em.find(Ks55324Polaznik.class, id);
+            if (p != null) em.remove(p);
+            tx.commit();
+        } catch (RuntimeException ex) {
+            if (tx.isActive()) tx.rollback();
+            throw ex;
+        } finally {
+            em.close();
+        }
+    }
+}

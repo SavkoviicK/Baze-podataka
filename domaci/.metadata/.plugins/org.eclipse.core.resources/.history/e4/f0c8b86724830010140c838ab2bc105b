@@ -1,0 +1,10 @@
+package repo;
+
+import model.Ks55324Kurs;
+
+public class KursRepo extends JpaRepo<Ks55324Kurs, Integer> {
+    @Override
+    protected Class<Ks55324Kurs> getEntityClass() {
+        return Ks55324Kurs.class;
+    }
+}

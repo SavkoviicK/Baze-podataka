@@ -1,0 +1,31 @@
+package service;
+
+import model.Ks55324Polaznik;
+import repo.PolaznikRepo;
+
+import java.util.List;
+
+public class PolaznikService {
+    private final PolaznikRepo repo = new PolaznikRepo();
+
+    public List<Ks55324Polaznik> listAll() {
+        return repo.findAll();
+    }
+    
+    public void save(Ks55324Polaznik p) {
+        repo.save(p);
+    }
+    
+    public void deleteById(int id) {
+        repo.deleteById(id);
+    }
+
+    public boolean deleteByEmail(String email) {
+        Ks55324Polaznik p = repo.findByEmail(email);
+        if (p == null) return false;
+        repo.delete(p);
+        return true;
+    }
+
+
+}

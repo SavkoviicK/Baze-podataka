@@ -1,0 +1,78 @@
+package ui;
+
+import model.Ks55324Kurs;
+import model.Ks55324Polaznik;
+import repo.KursRepo;
+import service.PolaznikService;
+
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import java.awt.*;
+import java.util.List;
+
+public class FrmPrikazPolaznikaKursa extends JFrame {
+
+    private final KursRepo kursRepo = new KursRepo();
+    private final PolaznikService polaznikService = new PolaznikService();
+
+    private JComboBox<Ks55324Kurs> cbKurs;
+    private JTable tbl;
+    private DefaultTableModel tm;
+
+    public FrmPrikazPolaznikaKursa() {
+        setTitle("Prikaz polaznika kursa");
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        setSize(640, 360);
+        setLocationRelativeTo(null);
+
+        JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        top.add(new JLabel("Kurs:"));
+        cbKurs = new JComboBox<>();
+        cbKurs.setName("cbKurs");
+        cbKurs.setPreferredSize(new Dimension(320, 26));
+        top.add(cbKurs);
+        JButton btnPrikazi = new JButton("Prikaži");
+        btnPrikazi.setName("btnPrikazi");
+        top.add(btnPrikazi);
+
+        tm = new DefaultTableModel(new Object[]{"ID", "Ime", "Prezime", "Email"}, 0) {
+            public boolean isCellEditable(int r, int c) { return false; }
+        };
+        tbl = new JTable(tm);
+        JScrollPane sp = new JScrollPane(tbl);
+
+        setLayout(new BorderLayout(8,8));
+        add(top, BorderLayout.NORTH);
+        add(sp, BorderLayout.CENTER);
+
+        loadKursevi();
+
+        btnPrikazi.addActionListener(e -> refreshTabela());
+    }
+
+    private void loadKursevi() {
+        DefaultComboBoxModel<Ks55324Kurs> m = new DefaultComboBoxModel<>();
+        for (Ks55324Kurs k : kursRepo.findAll()) m.addElement(k);
+        cbKurs.setModel(m);
+        cbKurs.setRenderer((list, value, index, isSelected, cellHasFocus) -> {
+            JLabel l = new JLabel(value == null ? "" : value.getKursId() + " — " + value.getNaziv());
+            if (isSelected) { l.setOpaque(true); l.setBackground(list.getSelectionBackground()); l.setForeground(list.getSelectionForeground()); }
+            return l;
+        });
+    }
+
+    private void refreshTabela() {
+        Ks55324Kurs k = (Ks55324Kurs) cbKurs.getSelectedItem();
+        if (k == null) return;
+        List<Ks55324Polaznik> lista = polaznikService.listByKursId(k.getKursId());
+        tm.setRowCount(0);
+        for (Ks55324Polaznik p : lista) {
+            tm.addRow(new Object[]{ p.getPolaznikId(), p.getIme(), p.getPrezime(), p.getEmail() });
+        }
+    }
+    
+    if (lista.isEmpty()) {
+        JOptionPane.showMessageDialog(this, "Nema polaznika za izabrani kurs.", "Info", JOptionPane.INFORMATION_MESSAGE);
+    }
+
+}

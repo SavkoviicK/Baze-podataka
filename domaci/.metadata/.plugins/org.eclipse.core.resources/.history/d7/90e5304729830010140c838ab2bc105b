@@ -1,0 +1,65 @@
+package model;
+
+import java.io.Serializable;
+import javax.persistence.*;
+
+@Embeddable
+public class Ks55324ProveraPK implements Serializable {
+	//default serial version id, required for serializable classes.
+	private static final long serialVersionUID = 1L;
+
+	@Column(name="kurs_id", insertable=false, updatable=false)
+	private int kursId;
+
+	@Column(name="polaznik_id", insertable=false, updatable=false)
+	private int polaznikId;
+
+	@Temporal(TemporalType.TIMESTAMP)
+	@Column(name="datum_vreme")
+	private java.util.Date datumVreme;
+
+	public Ks55324ProveraPK() {
+	}
+	public int getKursId() {
+		return this.kursId;
+	}
+	public void setKursId(int kursId) {
+		this.kursId = kursId;
+	}
+	public int getPolaznikId() {
+		return this.polaznikId;
+	}
+	public void setPolaznikId(int polaznikId) {
+		this.polaznikId = polaznikId;
+	}
+	public java.util.Date getDatumVreme() {
+		return this.datumVreme;
+	}
+	public void setDatumVreme(java.util.Date datumVreme) {
+		this.datumVreme = datumVreme;
+	}
+
+	public boolean equals(Object other) {
+		if (this == other) {
+			return true;
+		}
+		if (!(other instanceof Ks55324ProveraPK)) {
+			return false;
+		}
+		Ks55324ProveraPK castOther = (Ks55324ProveraPK)other;
+		return 
+			(this.kursId == castOther.kursId)
+			&& (this.polaznikId == castOther.polaznikId)
+			&& this.datumVreme.equals(castOther.datumVreme);
+	}
+
+	public int hashCode() {
+		final int prime = 31;
+		int hash = 17;
+		hash = hash * prime + this.kursId;
+		hash = hash * prime + this.polaznikId;
+		hash = hash * prime + this.datumVreme.hashCode();
+		
+		return hash;
+	}
+}
